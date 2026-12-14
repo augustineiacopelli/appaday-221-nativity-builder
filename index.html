@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://augustineiacopelli.github.io/appaday/icons/221.png">
+<meta name="apple-mobile-web-app-title" content="Nativity">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="https://augustineiacopelli.github.io/appaday/manifests/221.webmanifest">
+<script src="https://augustineiacopelli.github.io/appaday/save.js" defer></script>
+<title>Nativity Builder | AppADay 221</title>
+<meta name="description" content="Build a creche on your phone. Drag Mary, Joseph, the shepherds, the animals and the angel into the stable, tap a figure to read its Gospel line, and share your scene with a link.">
+<style>
+:root{
+  --bg:#f4f2fb; --surface:#fff; --ink:#221d3a; --muted:#625c80; --line:#dcd8ee; --accent:#5B4BC4; --accent-ink:#43369a;
+  --accent-soft:#ecebfb; --gold:#e8b923; --warn:#b3261e; --radius:14px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+body{overscroll-behavior-x:none}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.4;font-size:16px;overflow-x:hidden}
+a{color:var(--accent-ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.wrap{width:100%;max-width:1100px;margin:0 auto;padding:0 12px}
+header.top{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;padding-top:env(safe-area-inset-top)}
+.row1{display:flex;align-items:center;gap:10px;min-height:52px}
+.row1 h1{font-size:1.2rem;flex:1;text-align:center}
+.back{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 4px;font-size:.95rem}
+.back:hover{text-decoration:underline}
+.iconbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:rgba(255,255,255,.28)}
+.iconbtn svg{width:22px;height:22px}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:1100px;margin:0 auto;min-height:0}
+.notice{margin:8px 12px 0;background:#fdebe9;border:1.5px solid var(--warn);color:#5f1410;border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.notice[hidden]{display:none}
+.banner{margin:0;padding:6px 12px;text-align:center;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);font-size:.95rem}
+.stagewrap{position:relative;flex:1 1 auto;min-height:180px;background:#1d1633}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fig{cursor:grab;outline:none}
+.fig .ring{display:none;fill:none;stroke:#ffd54a;stroke-width:3;stroke-dasharray:8 6;rx:10}
+.fig.sel .ring{display:block}
+.fig:focus-visible .ring{display:block;stroke:#fff}
+#caravan{cursor:pointer;outline:none}
+#caravan:focus-visible .cvring{stroke:#fff}
+.cvring{fill:rgba(0,0,0,0);stroke:none;stroke-width:3}
+.twinkle{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+.seltools{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(34,29,58,.92);color:#fff;border-radius:14px;padding:4px 6px;z-index:5;max-width:98%}
+.seltools[hidden]{display:none}
+.seltools .nm{font-weight:700;font-size:.85rem;padding:0 6px;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seltools button{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600;font-size:.9rem}
+.seltools button:hover{background:rgba(255,255,255,.18)}
+.tray{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px 10px;background:#fff;border-top:1px solid var(--line);touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;min-height:92px;align-items:center}
+.tray.drop{background:#fff3c4;outline:3px dashed var(--accent);outline-offset:-4px}
+.tray .empty{margin:0;color:var(--muted);font-size:.9rem;padding:0 4px}
+.tile{flex:0 0 64px;width:64px;height:76px;padding:3px 2px 2px;border-radius:12px;border:1.5px solid var(--line);background:#faf9ff;touch-action:pan-x;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile svg.tf{width:56px;height:50px;display:block;pointer-events:none}
+.tile .lb{font-size:.68rem;font-weight:700;color:var(--muted);max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tile.locked{opacity:.55;background:#eeedf5}
+.tile .lock{position:absolute;top:2px;right:3px;width:16px;height:16px;color:var(--accent-ink);pointer-events:none}
+.tile.locked .lb{color:var(--accent-ink)}
+.tile.pulse{animation:pl 1.2s ease-in-out 1}
+@keyframes pl{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(91,75,196,0)}40%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(91,75,196,.35)}}
+.tile:focus-visible,.btn:focus-visible,.iconbtn:focus-visible,.seltools button:focus-visible{outline:3px solid #b9b0f5;outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 10px;background:#fff;justify-content:center}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;color:var(--accent-ink)}
+.btn.danger{background:var(--warn);border-color:var(--warn)}
+.btn.danger.ghost{background:#fff;color:var(--warn)}
+.linkbox{display:none;width:100%;padding:0 12px 10px;background:#fff}
+.linkbox.on{display:block}
+.linkbox input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem}
+footer.bottom{border-top:1px solid var(--line);padding:12px 0 18px;text-align:center;font-size:.88rem;color:var(--muted)}
+footer.bottom p{margin:2px 12px}
+.ov{position:fixed;inset:0;z-index:100;background:rgba(25,18,50,.6);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) 12px 60vh}
+.ov[hidden]{display:none}
+.sheet{background:#fff;max-width:520px;margin:0 auto;border-radius:18px;padding:16px}
+.sheet h2{font-size:1.25rem;margin-bottom:6px}
+.sheet .grp{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.sheet .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.quote{margin:10px 0 0;padding:10px 12px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;font-size:1.05rem;font-family:Georgia,"Times New Roman",serif}
+.ref{margin:4px 0 0;font-weight:700;color:var(--accent-ink);font-size:.92rem}
+.web{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.opt label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;cursor:pointer}
+.opt input{accent-color:var(--accent);width:18px;height:18px}
+.opt label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600}
+.sw input{width:24px;height:24px;accent-color:var(--accent)}
+.small{font-size:.88rem}.muted{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#221d3a;color:#fff;padding:10px 16px;border-radius:12px;z-index:200;max-width:92vw;font-size:.92rem;text-align:center}
+.toast[hidden]{display:none}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-height:500px){.row1{min-height:44px}.banner{padding:3px 12px;font-size:.85rem}header.top{position:static}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="row1">
+      <a class="back" href="https://augustineiacopelli.github.io/appaday/">&larr; AppADay</a>
+      <h1>Nativity Builder</h1>
+      <button class="iconbtn" id="gear" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+  <p class="notice" id="notice" role="status" hidden><span id="noticeText"></span><button class="btn ghost" type="button" id="noticeX">OK</button></p>
+  <p class="banner" id="banner" aria-live="polite"></p>
+  <div class="stagewrap" id="stagewrap">
+    <svg id="stage" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Nativity scene. Tap a figure to read its line from the Gospels.">
+      <g id="bgLayer"></g>
+      <g id="caravanLayer"></g>
+      <g id="figs"></g>
+    </svg>
+    <div class="seltools" id="seltools" hidden>
+      <span class="nm" id="selName"></span>
+      <button type="button" id="tFlip" aria-label="Flip figure">Flip</button>
+      <button type="button" id="tRead" aria-label="Read aloud">Read</button>
+      <button type="button" id="tBack" aria-label="Put back in tray">Tray</button>
+    </div>
+  </div>
+  <div class="tray" id="tray" role="list" aria-label="Figures waiting to be placed"></div>
+  <div class="actions">
+    <button class="btn" type="button" id="bCopy">Copy Link</button>
+    <button class="btn ghost" type="button" id="bArrange">Arrange for me</button>
+    <button class="btn ghost danger" type="button" id="bReset">Reset scene</button>
+  </div>
+  <div class="linkbox" id="linkbox"><input type="text" id="linkInput" readonly aria-label="Link to your scene"></div>
+</main>
+<footer class="bottom">
+  <p>Nativity Builder is app 221 in the <a href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a>. Original art. Nothing leaves your device.</p>
+  <p>Version 2026-12-14.1</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="ov" id="ov" hidden></div>
+<svg class="sprite" id="sprite" aria-hidden="true" focusable="false"></svg>
+<script id="NB_CORE">
+var NB_CORE = (function () {
+'use strict';
+var FIGS = [
+ {id:'manger', ch:'N', name:'Manger', short:'Manger', w:140, h:90, k:1, x:500, y:560, sky:false, lock:null},
+ {id:'mary', ch:'M', name:'Mary', short:'Mary', w:100, h:140, k:1, x:410, y:575, sky:false, lock:null},
+ {id:'joseph', ch:'J', name:'Joseph', short:'Joseph', w:100, h:140, k:1, x:600, y:570, sky:false, lock:null},
+ {id:'child', ch:'C', name:'Christ Child', short:'Child', w:80, h:60, k:1, x:500, y:548, sky:false, lock:'child'},
+ {id:'ox', ch:'O', name:'Ox', short:'Ox', w:140, h:110, k:0.9, x:330, y:470, sky:false, lock:null},
+ {id:'donkey', ch:'D', name:'Donkey', short:'Donkey', w:140, h:110, k:0.9, x:670, y:470, sky:false, lock:null},
+ {id:'shep1', ch:'S', name:'Shepherd', short:'Shepherd', w:100, h:140, k:1, x:220, y:600, sky:false, lock:null},
+ {id:'shep2', ch:'T', name:'Young shepherd', short:'Young', w:100, h:140, k:0.85, x:780, y:610, sky:false, lock:null},
+ {id:'sheep1', ch:'A', name:'Sheep', short:'Sheep', w:90, h:70, k:1, x:160, y:650, sky:false, lock:null},
+ {id:'sheep2', ch:'B', name:'Sheep', short:'Sheep', w:90, h:70, k:0.8, x:840, y:660, sky:false, lock:null},
+ {id:'angel', ch:'G', name:'Angel', short:'Angel', w:100, h:140, k:0.8, x:500, y:200, sky:true, lock:null},
+ {id:'star', ch:'R', name:'Star', short:'Star', w:64, h:64, k:1, x:500, y:70, sky:true, lock:null, center:true},
+ {id:'magi1', ch:'X', name:'Wise man with gold', short:'Gold', w:100, h:140, k:0.95, x:250, y:520, sky:false, lock:'magi'},
+ {id:'magi2', ch:'Y', name:'Wise man with frankincense', short:'Incense', w:100, h:140, k:0.95, x:150, y:560, sky:false, lock:'magi'},
+ {id:'magi3', ch:'Z', name:'Wise man with myrrh', short:'Myrrh', w:100, h:140, k:0.95, x:850, y:540, sky:false, lock:'magi'},
+ {id:'camel', ch:'L', name:'Camel', short:'Camel', w:140, h:110, k:0.95, x:900, y:470, sky:false, lock:'magi'}
+];
+var BY_ID = {}, BY_CH = {}, IDX = {};
+FIGS.forEach(function (f, i) { BY_ID[f.id] = f; BY_CH[f.ch] = f; IDX[f.id] = i; });
+var WEB = 'World English Bible (public domain)';
+var VERSES = {
+ mary: [{t:"But Mary kept all these sayings, pondering them in her heart.", r:'Luke 2:19'}],
+ joseph: [{t:"Joseph arose from his sleep, and did as the angel of the Lord commanded him, and took his wife to himself.", r:'Matthew 1:24'}],
+ child: [{t:"She gave birth to her firstborn son. She wrapped him in bands of cloth, and laid him in a feeding trough, because there was no room for them in the inn.", r:'Luke 2:7'}],
+ manger: [{t:"They came with haste, and found both Mary and Joseph, and the baby was lying in the feeding trough.", r:'Luke 2:16'}],
+ ox: [{t:"The ox knows his owner, and the donkey his master's crib.", r:'Isaiah 1:3'}],
+ donkey: [{t:"The ox knows his owner, and the donkey his master's crib.", r:'Isaiah 1:3'}],
+ shep1: [{t:"There were shepherds in the same country staying in the field, and keeping watch by night over their flock.", r:'Luke 2:8'}],
+ shep2: [{t:"Let's go to Bethlehem, now, and see this thing that has happened, which the Lord has made known to us.", r:'Luke 2:15'}],
+ sheep1: [{t:"The shepherds returned, glorifying and praising God for all the things that they had heard and seen, just as it was told them.", r:'Luke 2:20'}],
+ sheep2: [{t:"The shepherds returned, glorifying and praising God for all the things that they had heard and seen, just as it was told them.", r:'Luke 2:20'}],
+ angel: [{t:"Don't be afraid, for behold, I bring you good news of great joy which will be to all the people. For there is born to you today, in David's city, a Savior, who is Christ the Lord.", r:'Luke 2:10-11'},
+         {t:"Glory to God in the highest, on earth peace, good will toward men.", r:'Luke 2:14'}],
+ star: [{t:"Where is he who is born King of the Jews? For we saw his star in the east, and have come to worship him.", r:'Matthew 2:2'}],
+ magi1: [{t:"They came into the house and saw the young child with Mary, his mother, and they fell down and worshiped him.", r:'Matthew 2:11'}],
+ magi2: [{t:"Opening their treasures, they offered to him gifts: gold, frankincense, and myrrh.", r:'Matthew 2:11'}],
+ magi3: [{t:"When they saw the star, they rejoiced with exceedingly great joy.", r:'Matthew 2:10'}],
+ camel: [{t:"A multitude of camels will cover you... They will bring gold and frankincense.", r:'Isaiah 60:6'}]
+};
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DAY = 86400000;
+function dayNum(d) { return Math.round(Date.UTC(d.y, d.m - 1, d.d) / DAY); }
+function fromNum(n) { var t = new Date(n * DAY); return {y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate()}; }
+function parseISO(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  var d = {y: +m[1], m: +m[2], d: +m[3]}, c = fromNum(dayNum(d));
+  return (c.y === d.y && c.m === d.m && c.d === d.d) ? d : null;
+}
+function fmtDate(d) { return MONTHS[d.m - 1] + ' ' + d.d; }
+function sundayFrom(y, mon0, day) {
+  for (var i = 0; i < 7; i++) {
+    var t = new Date(Date.UTC(y, mon0, day + i));
+    if (t.getUTCDay() === 0) return {y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate()};
+  }
+}
+function advent1(year) { return sundayFrom(year, 10, 27); }
+function epiphany(sy, mode) { return mode === 'jan6' ? {y: sy + 1, m: 1, d: 6} : sundayFrom(sy + 1, 0, 2); }
+function season(date, mode) {
+  var t = dayNum(date), sy = t >= dayNum(advent1(date.y)) ? date.y : date.y - 1;
+  var adv = dayNum(advent1(sy)), xmas = dayNum({y: sy, m: 12, d: 25});
+  var epi = dayNum(epiphany(sy, mode)), cand = dayNum({y: sy + 1, m: 2, d: 2});
+  var r = {phase: 'ordinary', childOpen: true, magiOpen: true, magiProgress: 1, daysToChristmas: null, daysToEpiphany: null,
+           seasonYear: sy, xmas: fromNum(xmas), epi: fromNum(epi)};
+  if (t >= adv && t < xmas) { r.phase = 'advent'; r.childOpen = false; r.magiOpen = false; r.magiProgress = 0; r.daysToChristmas = xmas - t; r.daysToEpiphany = epi - t; }
+  else if (t >= xmas && t < epi) { r.phase = 'christmas'; r.magiOpen = false; r.magiProgress = (t - xmas) / (epi - xmas); r.daysToEpiphany = epi - t; }
+  else if (t >= epi && t <= cand) { r.phase = 'epiphany'; }
+  return r;
+}
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+function banner(sea, free) {
+  if (free) return 'Free play: every figure is open';
+  if (sea.phase === 'advent') return plural(sea.daysToChristmas, 'day') + ' until the Child comes';
+  if (sea.phase === 'christmas') return 'The Magi are ' + plural(sea.daysToEpiphany, 'day') + ' away';
+  if (sea.phase === 'epiphany') return 'The Magi have arrived';
+  return 'Free play until Advent';
+}
+/* scene geometry */
+var G_MIN = 330, G_MAX = 699, SKY_MIN = 40, SKY_MAX = 330;
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function normalize(id, x, y) {
+  var f = BY_ID[id];
+  return {x: Math.round(clamp(x, 0, 999)), y: Math.round(f.sky ? clamp(y, SKY_MIN, SKY_MAX) : clamp(y, G_MIN, G_MAX))};
+}
+function depthScale(y) { return clamp(0.65 + 0.55 * (y - 330) / 370, 0.65, 1.2); }
+function figScale(id, y) { var f = BY_ID[id]; return (f.sky ? 1 : depthScale(y)) * f.k; }
+function dist(ax, ay, bx, by) { return Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
+function childOnManger(figs) {
+  var m = figs.manger, c = figs.child;
+  return !!(m && c && dist(c.x, c.y, m.x, m.y - 12) <= 60);
+}
+function zOrder(figs) {
+  var ground = [], sky = [];
+  FIGS.forEach(function (f) { if (figs[f.id]) (f.sky ? sky : ground).push(f.id); });
+  var near = childOnManger(figs);
+  function key(id) { return (id === 'child' && near) ? figs.manger.y - 0.1 : figs[id].y; }
+  ground.sort(function (a, b) { return key(a) - key(b) || IDX[a] - IDX[b]; });
+  sky.sort(function (a, b) { return IDX[a] - IDX[b]; });
+  return ground.concat(sky);
+}
+/* snapping */
+var OCC = 24, SNAP = 70, CHILD_SNAP = 60;
+function spots(sky) {
+  return FIGS.filter(function (f) { return f.sky === sky && f.id !== 'child'; }).map(function (f) { return {x: f.x, y: f.y, id: f.id}; });
+}
+function occupied(sp, sky, figs, selfId) {
+  for (var i = 0; i < FIGS.length; i++) {
+    var f = FIGS[i];
+    if (f.id === selfId || f.sky !== sky || !figs[f.id]) continue;
+    if (dist(figs[f.id].x, figs[f.id].y, sp.x, sp.y) < OCC) return true;
+  }
+  return false;
+}
+function defaultSpot(id, figs) {
+  if (id === 'child' && figs.manger) return {x: figs.manger.x, y: figs.manger.y - 12};
+  var f = BY_ID[id]; return {x: f.x, y: f.y};
+}
+function snap(id, x, y, figs) {
+  var f = BY_ID[id];
+  if (id === 'child') {
+    var m = figs.manger;
+    if (m) {
+      if (dist(x, y, m.x, m.y) <= CHILD_SNAP || dist(x, y, m.x, m.y - 12) <= CHILD_SNAP) return {x: m.x, y: m.y - 12, snapped: true, to: 'manger'};
+      return {x: x, y: y, snapped: false};
+    }
+    if (dist(x, y, f.x, f.y) <= SNAP) return {x: f.x, y: f.y, snapped: true, to: 'spot'};
+    return {x: x, y: y, snapped: false};
+  }
+  var best = null, bd = 1e9;
+  spots(f.sky).forEach(function (sp) {
+    if (occupied(sp, f.sky, figs, id)) return;
+    var d = dist(x, y, sp.x, sp.y);
+    if (d < bd) { bd = d; best = sp; }
+  });
+  if (best && bd <= SNAP) return {x: best.x, y: best.y, snapped: true, to: best.id};
+  return {x: x, y: y, snapped: false};
+}
+function placeSpot(id, figs) {
+  var f = BY_ID[id], d = defaultSpot(id, figs);
+  if (id === 'child') return d;
+  if (!occupied(d, f.sky, figs, id)) return d;
+  var best = null, bd = 1e9;
+  spots(f.sky).forEach(function (sp) {
+    if (occupied(sp, f.sky, figs, id)) return;
+    var dd = dist(d.x, d.y, sp.x, sp.y);
+    if (dd < bd) { bd = dd; best = sp; }
+  });
+  return best ? {x: best.x, y: best.y} : d;
+}
+function copyFigs(figs) { var o = {}; FIGS.forEach(function (f) { if (figs[f.id]) o[f.id] = {x: figs[f.id].x, y: figs[f.id].y, f: figs[f.id].f ? 1 : 0}; }); return o; }
+function arrange(figs, openIds) {
+  var o = copyFigs(figs);
+  FIGS.forEach(function (f) {
+    if (openIds.indexOf(f.id) < 0) return;
+    var d = defaultSpot(f.id, o);
+    o[f.id] = {x: d.x, y: d.y, f: 0};
+  });
+  return o;
+}
+function moveFig(figs, id, x, y) {
+  var o = copyFigs(figs), p = normalize(id, x, y);
+  if (id === 'manger' && o.manger && o.child && childOnManger(o)) {
+    o.child.x += p.x - o.manger.x; o.child.y += p.y - o.manger.y;
+    var c = normalize('child', o.child.x, o.child.y); o.child.x = c.x; o.child.y = c.y;
+  }
+  if (o[id]) { o[id].x = p.x; o[id].y = p.y; } else o[id] = {x: p.x, y: p.y, f: 0};
+  return o;
+}
+/* share link */
+function starter(bg) { return {v: 1, bg: bg === 'd' ? 'd' : 'n', figs: {manger: {x: 500, y: 560, f: 0}}}; }
+function pad3(n) { n = Math.round(n); return ('000' + n).slice(-3); }
+function encode(st) {
+  var parts = ['v1', st.bg === 'd' ? 'd' : 'n'];
+  FIGS.forEach(function (f) {
+    var p = st.figs[f.id]; if (!p) return;
+    var n = normalize(f.id, p.x, p.y);
+    parts.push(f.ch + pad3(n.x) + pad3(n.y) + (p.f ? 'f' : ''));
+  });
+  return '#' + parts.join('-');
+}
+function decode(h, fallbackBg) {
+  h = String(h == null ? '' : h).replace(/^#/, '');
+  if (!h) return {status: 'empty', state: starter(fallbackBg)};
+  var parts = h.split('-'), vm = /^v(\d+)$/.exec(parts[0]);
+  if (!vm) return {status: 'bad', state: starter(fallbackBg)};
+  if (vm[1] !== '1') return {status: 'version', state: starter(fallbackBg)};
+  var st = {v: 1, bg: fallbackBg === 'd' ? 'd' : 'n', figs: {}}, i = 1;
+  if (parts[1] === 'n' || parts[1] === 'd') { st.bg = parts[1]; i = 2; }
+  var found = {};
+  for (; i < parts.length; i++) {
+    var m = /^([A-Z])(\d{3})(\d{3})(f?)$/.exec(parts[i]);
+    if (!m || !BY_CH[m[1]] || found[m[1]]) continue;
+    found[m[1]] = {x: +m[2], y: +m[3], f: m[4] ? 1 : 0};
+  }
+  FIGS.forEach(function (f) {
+    var p = found[f.ch]; if (!p) return;
+    var n = normalize(f.id, p.x, p.y);
+    st.figs[f.id] = {x: n.x, y: n.y, f: p.f};
+  });
+  return {status: 'ok', state: st};
+}
+function spokenRef(r) {
+  var m = /^(.+?) (\d+):(\d+)(?:-(\d+))?$/.exec(r);
+  if (!m) return r;
+  return m[1] + ' chapter ' + m[2] + ', ' + (m[4] ? 'verses ' + m[3] + ' to ' + m[4] : 'verse ' + m[3]);
+}
+function spokenText(id) {
+  var f = BY_ID[id], out = [f.name + '.'];
+  VERSES[id].forEach(function (v) { out.push(v.t + ' ' + spokenRef(v.r) + '.'); });
+  return out.join(' ');
+}
+return {FIGS: FIGS, BY_ID: BY_ID, BY_CH: BY_CH, VERSES: VERSES, WEB: WEB, advent1: advent1, epiphany: epiphany, season: season,
+  banner: banner, parseISO: parseISO, fmtDate: fmtDate, dayNum: dayNum, normalize: normalize, depthScale: depthScale, figScale: figScale,
+  zOrder: zOrder, snap: snap, placeSpot: placeSpot, defaultSpot: defaultSpot, arrange: arrange, moveFig: moveFig, childOnManger: childOnManger,
+  starter: starter, encode: encode, decode: decode, spokenRef: spokenRef, spokenText: spokenText, copyFigs: copyFigs};
+})();
+</script>
+<script id="NB_UI">
+(function () {
+'use strict';
+var C = NB_CORE;
+var $ = function (s) { return document.querySelector(s); };
+var svg = $('#stage'), figsEl = $('#figs'), trayEl = $('#tray');
+var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+/* ---------- art ---------- */
+var SK = {a: '#f1c9a5', b: '#e0ac80', c: '#c68a5b', d: '#8d5a3b'};
+function halo(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#e8b923" stroke-width="4"/>'; }
+function face(cx, cy, r, skin) {
+  return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + skin + '"/>' +
+    '<circle cx="' + (cx - r * 0.36) + '" cy="' + (cy - r * 0.08) + '" r="' + Math.max(1.4, r * 0.11).toFixed(1) + '" fill="#3a2a20"/>' +
+    '<circle cx="' + (cx + r * 0.36) + '" cy="' + (cy - r * 0.08) + '" r="' + Math.max(1.4, r * 0.11).toFixed(1) + '" fill="#3a2a20"/>' +
+    '<path d="M' + (cx - r * 0.3) + ' ' + (cy + r * 0.4) + 'Q' + cx + ' ' + (cy + r * 0.72) + ' ' + (cx + r * 0.3) + ' ' + (cy + r * 0.4) + '" stroke="#7a3d2e" stroke-width="' + Math.max(1.6, r * 0.12).toFixed(1) + '" fill="none" stroke-linecap="round"/>';
+}
+function robe(col, trim) {
+  return '<path d="M50 56C30 60 22 100 14 138H86C78 100 70 60 50 56Z" fill="' + col + '"/>' +
+    '<path d="M20 124H80" stroke="' + trim + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M36 82C44 90 56 90 64 82" stroke="' + trim + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+}
+function hands(skin) { return '<ellipse cx="42" cy="94" rx="6.5" ry="5.5" fill="' + skin + '"/><ellipse cx="58" cy="94" rx="6.5" ry="5.5" fill="' + skin + '"/>'; }
+function crown() { return '<path d="M35 24L38 12L44 20L50 8L56 20L62 12L65 24Z" fill="#f0c43a" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/>'; }
+function magus(col, trim, skin, hair, gift) {
+  return robe(col, trim) + '<path d="M33 40C33 22 67 22 67 40C62 32 38 32 33 40Z" fill="' + hair + '"/>' + face(50, 42, 15, skin) + crown() + hands(skin) + gift;
+}
+function sheepArt() {
+  var p = '';
+  [[44,34,18],[62,28,20],[30,38,14],[74,38,16],[52,44,20],[38,46,14],[68,46,14]].forEach(function (c) { p += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#fbfbf7" stroke="#d9d6cc" stroke-width="1.5"/>'; });
+  return '<rect x="34" y="52" width="7" height="16" rx="3" fill="#3b3340"/><rect x="56" y="52" width="7" height="16" rx="3" fill="#3b3340"/><rect x="68" y="52" width="7" height="16" rx="3" fill="#3b3340"/>' + p +
+    '<ellipse cx="16" cy="38" rx="11" ry="13" fill="#3b3340"/><ellipse cx="22" cy="26" rx="6" ry="4" fill="#3b3340" transform="rotate(-30 22 26)"/><circle cx="13" cy="35" r="1.8" fill="#fff"/>';
+}
+function starPts(cx, cy, ro, ri) {
+  var pts = [];
+  for (var i = 0; i < 16; i++) { var a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? ri : ro; pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+  return pts.join(' ');
+}
+var ART = {
+  manger: [140, 90, '<path d="M12 48H128L112 84H28Z" fill="#8b5e34"/><path d="M20 62H120M25 74H115" stroke="#6f4824" stroke-width="3"/><path d="M36 82L24 90M104 82L116 90" stroke="#6f4824" stroke-width="7" stroke-linecap="round"/><path d="M10 50C30 40 50 46 70 42C90 38 110 46 130 50L126 56H14Z" fill="#f0c85a"/><path d="M26 46L22 36M58 42L56 32M90 40L94 30M112 44L118 34" stroke="#e2b24a" stroke-width="3" stroke-linecap="round"/>'],
+  mary: [100, 140, halo(50, 38, 26) + '<path d="M50 54C24 58 14 100 10 138H90C86 100 76 58 50 54Z" fill="#2f5fa8"/><path d="M50 60C42 84 38 110 36 138H64C62 110 58 84 50 60Z" fill="#e9eefb"/><path d="M26 46C26 16 74 16 74 46C74 62 68 68 64 68L36 68C32 68 26 62 26 46Z" fill="#2f5fa8"/>' + face(50, 42, 15, SK.a) + '<ellipse cx="50" cy="92" rx="9" ry="6" fill="' + SK.a + '"/>'],
+  joseph: [100, 140, '<rect x="80" y="36" width="5" height="102" rx="2.5" fill="#6b4a24"/>' + robe('#8a5a2b', '#d9b36a') + '<path d="M35 46C35 70 65 70 65 46C60 58 40 58 35 46Z" fill="#4a3322"/>' + face(50, 42, 15, SK.b) + '<path d="M33 38C33 20 67 20 67 38C60 30 40 30 33 38Z" fill="#4a3322"/>' + halo(50, 38, 26) + hands(SK.b)],
+  child: [80, 60, '<ellipse cx="46" cy="38" rx="32" ry="14" fill="#f4ecd6" stroke="#d6c9a2" stroke-width="2"/><path d="M40 26C42 36 42 44 40 51M56 26C58 36 58 44 56 51M70 30C71 37 71 44 70 49" stroke="#cdbf9a" stroke-width="2" fill="none"/>' + halo(17, 30, 17) + face(17, 30, 11, SK.a)],
+  ox: [140, 110, '<rect x="52" y="78" width="10" height="30" rx="4" fill="#6e4630"/><rect x="66" y="80" width="10" height="28" rx="4" fill="#6e4630"/><rect x="100" y="78" width="10" height="30" rx="4" fill="#6e4630"/><rect x="114" y="76" width="10" height="32" rx="4" fill="#6e4630"/><path d="M124 56C136 62 136 80 128 90" stroke="#6e4630" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="58" rx="46" ry="28" fill="#8a5a3c"/><ellipse cx="34" cy="52" rx="19" ry="16" fill="#7a4b30"/><path d="M24 40C12 38 10 26 16 20M44 38C54 32 56 24 50 18" stroke="#f1e6cc" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="62" rx="10" ry="8" fill="#d9b9a0"/><circle cx="16" cy="62" r="1.8" fill="#4a2f20"/><circle cx="24" cy="46" r="2.6" fill="#1f1410"/><ellipse cx="52" cy="46" rx="7" ry="4" fill="#6a4029" transform="rotate(20 52 46)"/>'],
+  donkey: [140, 110, '<rect x="54" y="74" width="9" height="34" rx="4" fill="#6f6c76"/><rect x="68" y="76" width="9" height="32" rx="4" fill="#6f6c76"/><rect x="100" y="74" width="9" height="34" rx="4" fill="#6f6c76"/><rect x="113" y="72" width="9" height="36" rx="4" fill="#6f6c76"/><path d="M122 54C134 62 132 82 126 92" stroke="#5c5a63" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="84" cy="56" rx="40" ry="24" fill="#8d8a94"/><path d="M50 56C44 44 44 38 48 32L36 32C30 40 34 52 42 62Z" fill="#8d8a94"/><ellipse cx="32" cy="46" rx="18" ry="14" fill="#8d8a94" transform="rotate(-12 32 46)"/><ellipse cx="26" cy="14" rx="5.5" ry="18" fill="#8d8a94" transform="rotate(-14 26 14)"/><ellipse cx="40" cy="14" rx="5.5" ry="18" fill="#7c7983" transform="rotate(10 40 14)"/><ellipse cx="26" cy="16" rx="2.4" ry="12" fill="#e7c5c9" transform="rotate(-14 26 16)"/><ellipse cx="16" cy="56" rx="10" ry="8" fill="#dcd7dc"/><circle cx="12" cy="56" r="1.8" fill="#4a4550"/><circle cx="28" cy="42" r="2.6" fill="#1f1a22"/>'],
+  shep1: [100, 140, '<path d="M82 138V42C82 22 98 22 98 36" stroke="#6b4a24" stroke-width="5" fill="none" stroke-linecap="round"/>' + robe('#a9743c', '#6f4a22') + face(50, 44, 15, SK.c) + '<path d="M30 42C30 18 70 18 70 42L70 52C66 40 34 40 30 52Z" fill="#f2e6c8" stroke="#b79a5a" stroke-width="2"/><path d="M34 30H66M32 38H68" stroke="#b79a5a" stroke-width="2"/>' + hands(SK.c)],
+  shep2: [100, 140, robe('#6d7a3a', '#454e22') + face(50, 44, 15, SK.a) + '<path d="M30 42C30 18 70 18 70 42L70 52C66 40 34 40 30 52Z" fill="#e9d9b0" stroke="#b79a5a" stroke-width="2"/><ellipse cx="50" cy="92" rx="19" ry="11" fill="#fbfbf7" stroke="#d9d6cc" stroke-width="2"/><circle cx="68" cy="86" r="7.5" fill="#3b3340"/><circle cx="70" cy="84" r="1.4" fill="#fff"/><ellipse cx="62" cy="79" rx="4" ry="2.5" fill="#3b3340"/>'],
+  sheep: [90, 70, sheepArt()],
+  angel: [100, 140, '<circle cx="50" cy="70" r="62" fill="url(#glow)" opacity=".75"/><path d="M48 62C20 22 -2 36 4 84C12 72 26 74 38 88Z" fill="#f4f7ff" stroke="#c6d2f0" stroke-width="2"/><path d="M52 62C80 22 102 36 96 84C88 72 74 74 62 88Z" fill="#f4f7ff" stroke="#c6d2f0" stroke-width="2"/><path d="M50 56C34 60 22 100 14 138H86C78 100 66 60 50 56Z" fill="#fff" stroke="#c6d2f0" stroke-width="2"/><path d="M36 84C44 92 56 92 64 84" stroke="#e8b923" stroke-width="4" fill="none" stroke-linecap="round"/>' + halo(50, 36, 26) + '<path d="M33 38C33 18 67 18 67 38C60 28 40 28 33 38Z" fill="#b5832f"/>' + face(50, 42, 15, SK.a) + hands(SK.a)],
+  star: [64, 64, '<circle cx="32" cy="32" r="31" fill="url(#glow)"/><polygon points="' + starPts(32, 32, 27, 11) + '" fill="#f6c431" stroke="#fff3b0" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#fff8d6"/>'],
+  magi1: [100, 140, magus('#7a3fa0', '#d9b36a', SK.b, '#3b2a1c', '<rect x="36" y="86" width="28" height="18" rx="3" fill="#f0c43a" stroke="#b8860b" stroke-width="2"/><rect x="36" y="86" width="28" height="6" rx="2" fill="#ffe27a"/>')],
+  magi2: [100, 140, magus('#b3392f', '#e8c97a', SK.d, '#1f1410', '<path d="M38 88H62L58 104H42Z" fill="#c9a24a" stroke="#8a6a1c" stroke-width="2"/><path d="M42 88C42 80 58 80 58 88" fill="#e8c97a" stroke="#8a6a1c" stroke-width="2"/><path d="M50 76C46 70 54 66 50 60" stroke="#d9d4cc" stroke-width="2.5" fill="none" stroke-linecap="round"/>')],
+  magi3: [100, 140, magus('#2c7a5a', '#d9b36a', SK.c, '#2a1c14', '<path d="M50 80C60 80 64 92 60 102C56 108 44 108 40 102C36 92 40 80 50 80Z" fill="#8b5e34" stroke="#5b3a1c" stroke-width="2"/><rect x="46" y="72" width="8" height="10" rx="2" fill="#5b3a1c"/>')],
+  camel: [140, 110, '<rect x="52" y="68" width="8" height="40" rx="4" fill="#a97d44"/><rect x="66" y="70" width="8" height="38" rx="4" fill="#a97d44"/><rect x="96" y="68" width="8" height="40" rx="4" fill="#a97d44"/><rect x="110" y="66" width="8" height="42" rx="4" fill="#a97d44"/><path d="M122 54C134 60 134 78 128 90" stroke="#a97d44" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="86" cy="54" rx="40" ry="20" fill="#c99a5b"/><ellipse cx="72" cy="32" rx="13" ry="15" fill="#c99a5b"/><ellipse cx="100" cy="32" rx="13" ry="15" fill="#c99a5b"/><path d="M62 38C72 46 100 46 112 38L110 56C98 62 74 62 64 56Z" fill="#b3392f"/><path d="M60 46C60 46 62 50 112 46" stroke="#e8c97a" stroke-width="3" fill="none"/><path d="M48 54C34 46 30 30 32 18" stroke="#c99a5b" stroke-width="15" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="14" rx="14" ry="9" fill="#c99a5b"/><circle cx="24" cy="11" r="2.4" fill="#1f1410"/><ellipse cx="17" cy="17" rx="5" ry="4" fill="#e3c08a"/>']
+};
+var SYM = {sheep1: 'sheep', sheep2: 'sheep'};
+function buildSprite() {
+  var s = '<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffe27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>';
+  C.FIGS.forEach(function (f) {
+    var a = ART[SYM[f.id] || f.id];
+    s += '<symbol id="fig-' + f.id + '" viewBox="0 0 ' + a[0] + ' ' + a[1] + '">' + a[2] + '</symbol>';
+  });
+  $('#sprite').innerHTML = s;
+}
+/* ---------- backdrop ---------- */
+function rng(seed) { var s = seed; return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+function backdrop(bg) {
+  var night = bg !== 'd', r = rng(221), o = '';
+  o += '<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">' + (night ? '<stop offset="0" stop-color="#070d2b"/><stop offset=".6" stop-color="#27306b"/><stop offset="1" stop-color="#6a5593"/>' : '<stop offset="0" stop-color="#7cc4f0"/><stop offset="1" stop-color="#eaf7ff"/>') + '</linearGradient>' +
+    '<linearGradient id="gndg" x1="0" y1="0" x2="0" y2="1">' + (night ? '<stop offset="0" stop-color="#4a4630"/><stop offset="1" stop-color="#7a6638"/>' : '<stop offset="0" stop-color="#9db85c"/><stop offset="1" stop-color="#c6b46a"/>') + '</linearGradient>' +
+    '<radialGradient id="warm"><stop offset="0" stop-color="#ffcf6b" stop-opacity="' + (night ? '.75' : '.35') + '"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>';
+  o += '<rect x="0" y="0" width="1000" height="340" fill="url(#skyg)"/>';
+  if (night) {
+    for (var i = 0; i < 70; i++) {
+      var x = Math.round(r() * 1000), y = Math.round(r() * 290), rad = (0.7 + r() * 1.3).toFixed(1), tw = r() < 0.3 && !reduce;
+      o += '<circle cx="' + x + '" cy="' + y + '" r="' + rad + '" fill="#fff" opacity="' + (0.5 + r() * 0.5).toFixed(2) + '"' + (tw ? ' class="twinkle" style="animation-delay:' + (r() * 3).toFixed(1) + 's"' : '') + '/>';
+    }
+    o += '<circle cx="150" cy="90" r="22" fill="#f4efd0" opacity=".9"/><circle cx="160" cy="84" r="20" fill="#1b2352" opacity=".85"/>';
+  } else {
+    o += '<circle cx="860" cy="90" r="60" fill="#fff2b0" opacity=".5"/><circle cx="860" cy="90" r="34" fill="#ffd95a"/>';
+    o += '<g fill="#fff" opacity=".9"><ellipse cx="180" cy="90" rx="60" ry="18"/><ellipse cx="220" cy="78" rx="40" ry="16"/><ellipse cx="640" cy="130" rx="55" ry="16"/><ellipse cx="676" cy="120" rx="34" ry="14"/></g>';
+  }
+  var hill1 = night ? '#2a2a5a' : '#8fbf86', hill2 = night ? '#201f47' : '#6ea468';
+  o += '<path d="M0 330V292C80 262 160 268 240 290C340 316 420 262 520 280C640 302 720 262 820 276C900 286 960 300 1000 296V330Z" fill="' + hill1 + '"/>';
+  /* Bethlehem skyline */
+  var sk = night ? '#17163a' : '#a79b86', win = night ? '#ffd270' : '#8a7f6a';
+  o += '<g fill="' + sk + '"><rect x="40" y="276" width="34" height="38"/><rect x="82" y="262" width="26" height="52"/><path d="M82 262Q95 246 108 262Z"/><rect x="116" y="282" width="40" height="32"/><rect x="164" y="270" width="28" height="44"/><rect x="200" y="284" width="36" height="30"/><rect x="244" y="294" width="30" height="20"/></g>';
+  o += '<g fill="' + win + '"><rect x="52" y="288" width="5" height="7"/><rect x="92" y="276" width="5" height="8"/><rect x="128" y="294" width="5" height="7"/><rect x="174" y="284" width="5" height="7"/><rect x="212" y="296" width="5" height="6"/></g>';
+  o += '<path d="M0 330V312C100 296 220 316 340 308C480 298 600 322 760 306C860 296 940 312 1000 306V330Z" fill="' + hill2 + '"/>';
+  o += '<rect x="0" y="330" width="1000" height="370" fill="url(#gndg)"/>';
+  o += '<ellipse cx="500" cy="560" rx="360" ry="120" fill="#e0bf6a" opacity="' + (night ? '.35' : '.45') + '"/>';
+  /* stable */
+  o += '<rect x="290" y="210" width="420" height="270" fill="#4c3320"/>';
+  o += '<path d="M290 210H710V480H290Z" fill="#000" opacity=".12"/>';
+  o += '<ellipse cx="500" cy="400" rx="230" ry="190" fill="url(#warm)"/>';
+  o += '<rect x="270" y="200" width="26" height="286" fill="#7a5230"/><rect x="704" y="200" width="26" height="286" fill="#7a5230"/><rect x="270" y="200" width="460" height="14" fill="#6a4526"/>';
+  o += '<path d="M220 226L500 96L780 226Z" fill="#b58a3a"/><path d="M220 226L500 96L780 226" fill="none" stroke="#8a6620" stroke-width="5" stroke-linejoin="round"/>';
+  for (var j = 0; j < 7; j++) { var yy = 120 + j * 15; o += '<path d="M' + (500 - (yy - 96) * 2.15) + ' ' + yy + 'H' + (500 + (yy - 96) * 2.15) + '" stroke="#8a6620" stroke-width="2" opacity=".6"/>'; }
+  o += '<rect x="214" y="224" width="572" height="12" rx="6" fill="#9c7428"/>';
+  o += '<path d="M336 222V262" stroke="#4a3322" stroke-width="3"/><rect x="326" y="262" width="20" height="28" rx="4" fill="#f0b94a"/><circle cx="336" cy="276" r="64" fill="url(#warm)"/>';
+  o += '<path d="M290 478C380 466 620 466 710 478V490H290Z" fill="#c9a24a" opacity=".6"/>';
+  return o;
+}
+function caravanArt() {
+  var c = '#1d1a3d';
+  return '<g fill="' + c + '"><ellipse cx="16" cy="-14" rx="12" ry="6"/><ellipse cx="9" cy="-21" rx="4" ry="5"/><ellipse cx="21" cy="-21" rx="4" ry="5"/><path d="M26 -14C34 -18 34 -26 32 -32" stroke="' + c + '" stroke-width="4" fill="none"/><ellipse cx="31" cy="-33" rx="5" ry="3"/><rect x="6" y="-10" width="3" height="10"/><rect x="22" y="-10" width="3" height="10"/>' +
+    '<path d="M-14 0V-12C-14 -18 -8 -18 -8 -12V0Z"/><circle cx="-11" cy="-21" r="4"/><path d="M-2 0V-14C-2 -20 4 -20 4 -14V0Z" transform="translate(-30 0)"/><circle cx="-35" cy="-23" r="4"/><path d="M-48 0V-12C-48 -18 -42 -18 -42 -12V0Z"/><circle cx="-45" cy="-21" r="4"/></g>';
+}
+/* ---------- state ---------- */
+var P = new URLSearchParams(location.search);
+var override = C.parseISO(P.get('date'));
+function today() { if (override) return override; var n = new Date(); return {y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate()}; }
+var settings = {epiphany: 'us', free: false, bg: 'n'};
+(function () { try { var s = JSON.parse(store('appaday.221.settings') || '{}'); if (s.epiphany === 'jan6') settings.epiphany = 'jan6'; if (s.free === true) settings.free = true; if (s.bg === 'd') settings.bg = 'd'; } catch (e) {} })();
+function saveSettings() { store('appaday.221.settings', JSON.stringify(settings)); }
+var S = C.starter(settings.bg), sea = C.season(today(), settings.epiphany), sel = null;
+function isOpen(id) {
+  if (settings.free) return true;
+  var l = C.BY_ID[id].lock;
+  return l === 'child' ? sea.childOpen : l === 'magi' ? sea.magiOpen : true;
+}
+function openIds() { return C.FIGS.filter(function (f) { return isOpen(f.id); }).map(function (f) { return f.id; }); }
+function unlockLabel(id) { return C.BY_ID[id].lock === 'child' ? C.fmtDate(sea.xmas) : C.fmtDate(sea.epi); }
+/* ---------- persistence ---------- */
+var persistT = null, lastHash = '';
+function persistNow() {
+  clearTimeout(persistT); persistT = null;
+  var h = C.encode(S); lastHash = h;
+  try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {}
+  store('appaday.221.scene', h);
+}
+function persistSoon() { clearTimeout(persistT); persistT = setTimeout(persistNow, 300); }
+function changed(opts) { renderFigs(opts); renderTray(); renderTools(); persistSoon(); }
+/* ---------- geometry helpers ---------- */
+function toStage(e) {
+  var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  var m = svg.getScreenCTM(); if (!m) return {x: 0, y: 0};
+  var q = p.matrixTransform(m.inverse()); return {x: q.x, y: q.y};
+}
+function unitPx() { var r = svg.getBoundingClientRect(); return Math.max(0.05, Math.min(r.width / 1000, r.height / 700)); }
+function figT(id, x, y) { return 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + C.figScale(id, y).toFixed(3) + ')'; }
+function figMarkup(id) {
+  var f = C.BY_ID[id], p = S.figs[id], s = C.figScale(id, p.y), up = unitPx();
+  var x0 = -f.w / 2, y0 = f.center ? -f.h / 2 : -f.h;
+  var needW = 48 / (up * s), needH = 48 / (up * s);
+  var hw = Math.max(f.w, needW), hh = Math.max(f.h, needH);
+  return '<g class="fig' + (sel === id ? ' sel' : '') + '" data-id="' + id + '" tabindex="0" role="button" aria-label="' + f.name + '. Press Enter to read its Gospel line." transform="' + figT(id, p.x, p.y) + '">' +
+    '<rect class="hit" x="' + (x0 + f.w / 2 - hw / 2) + '" y="' + (y0 + f.h / 2 - hh / 2) + '" width="' + hw + '" height="' + hh + '" fill="#000" fill-opacity="0"/>' +
+    '<rect class="ring" x="' + (x0 - 4) + '" y="' + (y0 - 4) + '" width="' + (f.w + 8) + '" height="' + (f.h + 8) + '" rx="10"/>' +
+    '<g class="flip" transform="scale(' + (p.f ? -1 : 1) + ' 1)"><use href="#fig-' + id + '" x="' + x0 + '" y="' + y0 + '" width="' + f.w + '" height="' + f.h + '"/></g></g>';
+}
+function renderFigs(opts) {
+  var html = ''; C.zOrder(S.figs).forEach(function (id) { html += figMarkup(id); });
+  var hadFocus = opts && opts.refocus;
+  figsEl.innerHTML = html;
+  if (hadFocus && sel) { var g = figsEl.querySelector('[data-id="' + sel + '"]'); if (g) g.focus({preventScroll: true}); }
+}
+function figEl(id) { return figsEl.querySelector('[data-id="' + id + '"]'); }
+function applyLive(id) { var g = figEl(id); if (g) g.setAttribute('transform', figT(id, S.figs[id].x, S.figs[id].y)); }
+function renderBackdrop() { $('#bgLayer').innerHTML = backdrop(S.bg); }
+function renderBanner() { $('#banner').textContent = C.banner(sea, settings.free); }
+function renderCaravan() {
+  var el = $('#caravanLayer');
+  if (settings.free || sea.phase !== 'christmas') { el.innerHTML = ''; return; }
+  var x = 980 + (720 - 980) * sea.magiProgress;
+  el.innerHTML = '<g id="caravan" tabindex="0" role="button" aria-label="The Magi are traveling. Tap to see how far away they are." transform="translate(' + x.toFixed(1) + ' 304)"><rect class="cvring" x="-60" y="-50" width="120" height="62" rx="8"/>' + caravanArt() + '</g>';
+}
+var lockSvg = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var pulseIds = [];
+function renderTray() {
+  var h = '', n = 0;
+  C.FIGS.forEach(function (f) {
+    if (S.figs[f.id]) return;
+    n++;
+    var open = isOpen(f.id), lab = open ? f.short : unlockLabel(f.id);
+    h += '<button type="button" role="listitem" class="tile' + (open ? '' : ' locked') + (pulseIds.indexOf(f.id) >= 0 ? ' pulse' : '') + '" data-id="' + f.id + '"' + (open ? '' : ' aria-disabled="true"') +
+      ' aria-label="' + f.name + (open ? '. Tap to place.' : '. Locked until ' + unlockLabel(f.id) + '.') + '" title="' + f.name + '">' +
+      '<svg class="tf" viewBox="0 0 ' + f.w + ' ' + f.h + '"><use href="#fig-' + f.id + '"/></svg>' + (open ? '' : lockSvg) + '<span class="lb">' + lab + '</span></button>';
+  });
+  if (!n) h = '<p class="empty">Everyone is on the stage. Drag a figure here to put it away.</p>';
+  trayEl.innerHTML = h; pulseIds = [];
+}
+function renderTools() {
+  var t = $('#seltools');
+  if (!sel || !S.figs[sel]) { t.hidden = true; return; }
+  t.hidden = false; $('#selName').textContent = C.BY_ID[sel].name;
+  $('#tRead').hidden = !window.speechSynthesis;
+}
+function setSel(id) {
+  sel = id;
+  figsEl.querySelectorAll('.fig').forEach(function (g) { g.classList.toggle('sel', g.getAttribute('data-id') === id); });
+  renderTools();
+}
+/* ---------- toast, overlays ---------- */
+var toastT = null;
+function toast(msg) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2600); }
+var ov = $('#ov'), ovReturn = null;
+function openOv(html, ret) {
+  ovReturn = ret || document.activeElement; ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>'; ov.hidden = false; ov.scrollTop = 0;
+  var b = ov.querySelector('[data-focus]') || ov.querySelector('button'); if (b) b.focus({preventScroll: true});
+}
+function closeOv() {
+  if (ov.hidden) return;
+  ov.hidden = true; ov.innerHTML = '';
+  var r = ovReturn; ovReturn = null;
+  if (r && r.getAttribute && r.getAttribute('data-id')) { var g = figEl(r.getAttribute('data-id')); if (g) { g.focus({preventScroll: true}); return; } }
+  if (r && document.contains(r) && r.focus) r.focus({preventScroll: true});
+}
+ov.addEventListener('click', function (e) { if (e.target === ov) closeOv(); else if (e.target.closest('[data-close]')) closeOv(); });
+document.addEventListener('keydown', function (e) {
+  if (ov.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeOv(); return; }
+  if (e.key === 'Tab') {
+    var els = [].slice.call(ov.querySelectorAll('button,input,select,a[href]')).filter(function (x) { return !x.hidden && !x.disabled; });
+    if (!els.length) return;
+    var i = els.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); }
+    else if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); }
+  }
+});
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function openCard(id) {
+  var f = C.BY_ID[id], h = '<h2>' + esc(f.name) + '</h2>';
+  C.VERSES[id].forEach(function (v) { h += '<p class="quote">' + esc(v.t) + '</p><p class="ref">' + esc(v.r) + '</p>'; });
+  h += '<p class="web">' + C.WEB + '</p><div class="acts">' + (window.speechSynthesis ? '<button class="btn ghost" type="button" id="cardRead">Read aloud</button>' : '') + '<button class="btn" type="button" data-close data-focus>Close</button></div>';
+  openOv(h, figEl(id));
+  var r = $('#cardRead'); if (r) r.addEventListener('click', function () { speak(id); });
+}
+function speak(id) {
+  var ss = window.speechSynthesis; if (!ss) return;
+  try { ss.cancel(); var u = new SpeechSynthesisUtterance(C.spokenText(id)); u.rate = 0.95; ss.speak(u); } catch (e) {}
+}
+function openCaravan() {
+  var n = sea.daysToEpiphany;
+  openOv('<h2>The Magi are on their way</h2><p class="quote">The Magi are ' + n + (n === 1 ? ' day' : ' days') + ' away. They arrive on ' + C.fmtDate(sea.epi) + ', the feast of the Epiphany.</p><p class="web">Wise men from the east came to Jerusalem asking where the child was born (Matthew 2:1-2).</p><div class="acts"><button class="btn" type="button" data-close data-focus>Close</button></div>', $('#caravan'));
+}
+function openSettings() {
+  var h = '<h2>Settings</h2><div class="grp"><strong>Epiphany date</strong><div class="opt" id="optEpi"><label><input type="radio" name="epi" value="us"' + (settings.epiphany === 'us' ? ' checked' : '') + '> US Sunday</label><label><input type="radio" name="epi" value="jan6"' + (settings.epiphany === 'jan6' ? ' checked' : '') + '> January 6</label></div><p class="small muted" style="margin:6px 0 0">When the Wise Men and the camel unlock.</p></div>' +
+    '<div class="grp"><label class="sw">Free play (unlock every figure)<input type="checkbox" id="optFree"' + (settings.free ? ' checked' : '') + '></label></div>' +
+    '<div class="grp"><strong>Backdrop</strong><div class="opt"><label><input type="radio" name="bg" value="n"' + (S.bg === 'n' ? ' checked' : '') + '> Night</label><label><input type="radio" name="bg" value="d"' + (S.bg === 'd' ? ' checked' : '') + '> Day</label></div></div>' +
+    '<div class="grp"><button class="btn ghost danger" type="button" id="optReset">Reset scene</button></div>' +
+    '<div class="grp small muted">All the art is original. Scripture is from the World English Bible, which is in the public domain. Nothing leaves your device: your scene lives in the link and in this browser.</div>' +
+    '<div class="acts"><button class="btn" type="button" data-close data-focus>Done</button></div>';
+  openOv(h, $('#gear'));
+  ov.querySelectorAll('input[name=epi]').forEach(function (i) { i.addEventListener('change', function () { settings.epiphany = i.value; saveSettings(); refreshSeason(); }); });
+  $('#optFree').addEventListener('change', function (e) { settings.free = e.target.checked; saveSettings(); refreshSeason(); });
+  ov.querySelectorAll('input[name=bg]').forEach(function (i) { i.addEventListener('change', function () { S.bg = i.value; settings.bg = i.value; saveSettings(); renderBackdrop(); persistSoon(); }); });
+  $('#optReset').addEventListener('click', function () { closeOv(); askReset(); });
+}
+function askReset() {
+  openOv('<h2>Start over?</h2><p>This clears the stable and leaves only the manger. Your link will change too.</p><div class="acts"><button class="btn ghost" type="button" data-close data-focus>Keep my scene</button><button class="btn danger" type="button" id="doReset">Reset scene</button></div>', $('#bReset'));
+  $('#doReset').addEventListener('click', function () { closeOv(); S = C.starter(settings.bg); sel = null; changed(); toast('Scene reset'); });
+}
+function refreshSeason() { sea = C.season(today(), settings.epiphany); renderBanner(); renderCaravan(); renderTray(); }
+/* ---------- actions ---------- */
+function placeFromTray(id) {
+  if (!isOpen(id)) { toast(id === 'child' ? 'The Christ Child comes on ' + unlockLabel(id) : 'The Magi arrive on ' + unlockLabel(id)); return; }
+  var p = C.placeSpot(id, S.figs);
+  S.figs[id] = {x: p.x, y: p.y, f: 0}; sel = id; changed();
+}
+function returnToTray(id) {
+  delete S.figs[id]; if (sel === id) sel = null; changed();
+}
+function flip(id) { S.figs[id].f = S.figs[id].f ? 0 : 1; changed({refocus: true}); }
+function move(id, x, y) { S.figs = C.moveFig(S.figs, id, x, y); changed({refocus: true}); }
+$('#tFlip').addEventListener('click', function () { if (sel && S.figs[sel]) flip(sel); });
+$('#tRead').addEventListener('click', function () { if (sel) speak(sel); });
+$('#tBack').addEventListener('click', function () { if (sel && S.figs[sel]) returnToTray(sel); });
+$('#gear').addEventListener('click', openSettings);
+$('#bReset').addEventListener('click', askReset);
+$('#bArrange').addEventListener('click', function () { S.figs = C.arrange(S.figs, openIds()); changed(); toast('Everyone is in place'); });
+$('#noticeX').addEventListener('click', function () { $('#notice').hidden = true; });
+function showNotice(t) { $('#noticeText').textContent = t; $('#notice').hidden = false; }
+$('#bCopy').addEventListener('click', function () {
+  persistNow();
+  var u = new URL(location.href); u.hash = C.encode(S); var link = u.toString();
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  function fallback() { var b = $('#linkbox'), i = $('#linkInput'); b.classList.add('on'); i.value = link; i.focus(); i.select(); toast('Copy the link from the box'); }
+  if (coarse && navigator.share) { navigator.share({title: 'My Nativity scene', url: link}).catch(function () {}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { toast('Link copied'); }, fallback);
+  else fallback();
+});
+/* ---------- stage pointer handling ---------- */
+var drag = null;
+function overTray(cy) { return cy > svg.getBoundingClientRect().bottom - 2; }
+function easeTo(id, x, y, done) {
+  var p = S.figs[id], x0 = p.x, y0 = p.y;
+  if (reduce || (x0 === x && y0 === y)) { p.x = x; p.y = y; done(); return; }
+  var t0 = performance.now();
+  (function step(now) {
+    var k = Math.min(1, (now - t0) / 150), e = 1 - (1 - k) * (1 - k);
+    p.x = x0 + (x - x0) * e; p.y = y0 + (y - y0) * e; applyLive(id);
+    if (k < 1) requestAnimationFrame(step); else { p.x = x; p.y = y; done(); }
+  })(t0);
+}
+svg.addEventListener('pointerdown', function (e) {
+  if (e.button > 0 || drag) return;
+  var g = e.target.closest && e.target.closest('.fig');
+  if (!g) { if (!e.target.closest('#caravan')) setSel(null); return; }
+  var id = g.getAttribute('data-id'), p = toStage(e), f = S.figs[id];
+  try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+  drag = {id: id, pid: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, dx: f.x - p.x, dy: f.y - p.y, from: {x: f.x, y: f.y}, fresh: false};
+  setSel(id);
+});
+svg.addEventListener('pointermove', function (e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) { drag.moved = true; var gg = figEl(drag.id); if (gg) figsEl.appendChild(gg); }
+  if (!drag.moved) return;
+  var p = toStage(e), n = C.normalize(drag.id, p.x + drag.dx, p.y + drag.dy), f = S.figs[drag.id];
+  f.x = n.x; f.y = n.y; applyLive(drag.id);
+  trayEl.classList.toggle('drop', overTray(e.clientY));
+});
+function endDrag(e, cancel) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  var d = drag; drag = null; trayEl.classList.remove('drop');
+  try { svg.releasePointerCapture(e.pointerId); } catch (x) {}
+  if (cancel) {
+    if (d.fresh) { delete S.figs[d.id]; sel = null; } else { S.figs[d.id].x = d.from.x; S.figs[d.id].y = d.from.y; }
+    changed(); return;
+  }
+  if (!d.moved) {
+    renderFigs(); setSel(d.id); openCard(d.id);
+    return;
+  }
+  if (overTray(e.clientY)) { returnToTray(d.id); return; }
+  var f = S.figs[d.id], sn = C.snap(d.id, f.x, f.y, S.figs), id = d.id;
+  function commit(x, y) {
+    var tmp = C.copyFigs(S.figs);
+    if (id === 'manger') { tmp.manger.x = d.from.x; tmp.manger.y = d.from.y; }
+    S.figs = C.moveFig(tmp, id, x, y); changed();
+  }
+  if (sn.snapped) easeTo(id, sn.x, sn.y, function () { commit(sn.x, sn.y); });
+  else commit(f.x, f.y);
+}
+svg.addEventListener('pointerup', function (e) { endDrag(e, false); });
+svg.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+svg.addEventListener('focusin', function (e) { var g = e.target.closest && e.target.closest('.fig'); if (g) setSel(g.getAttribute('data-id')); });
+svg.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#caravan')) openCaravan(); });
+svg.addEventListener('keydown', function (e) {
+  if (e.target.id === 'caravan' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCaravan(); return; }
+  var g = e.target.closest && e.target.closest('.fig'); if (!g) return;
+  var id = g.getAttribute('data-id'), p = S.figs[id], step = e.shiftKey ? 40 : 10;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); move(id, p.x - step, p.y); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); move(id, p.x + step, p.y); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); move(id, p.x, p.y - step); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); move(id, p.x, p.y + step); }
+  else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); flip(id); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(id); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); returnToTray(id); }
+  else if (e.key === 'Escape') { setSel(null); }
+});
+/* ---------- tray pointer handling (lift upward, tap to place) ---------- */
+var tdrag = null, suppressClick = false;
+trayEl.addEventListener('pointerdown', function (e) {
+  var t = e.target.closest && e.target.closest('.tile');
+  if (!t || e.button > 0) return;
+  var id = t.getAttribute('data-id');
+  if (!isOpen(id)) return;
+  tdrag = {id: id, pid: e.pointerId, sx: e.clientX, sy: e.clientY};
+});
+window.addEventListener('pointermove', function (e) {
+  if (!tdrag || e.pointerId !== tdrag.pid) return;
+  var dx = e.clientX - tdrag.sx, dy = e.clientY - tdrag.sy;
+  var lift = e.pointerType === 'mouse' ? Math.hypot(dx, dy) > 12 : (-dy > 12 && -dy > Math.abs(dx));
+  if (lift) {
+    var id = tdrag.id; tdrag = null; suppressClick = true; setTimeout(function () { suppressClick = false; }, 400);
+    var p = toStage(e), n = C.normalize(id, p.x, p.y + 20);
+    S.figs[id] = {x: n.x, y: n.y, f: 0}; sel = id;
+    renderFigs(); renderTray(); renderTools();
+    drag = {id: id, pid: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: true, dx: 0, dy: 20, from: {x: n.x, y: n.y}, fresh: true};
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    var gg = figEl(id); if (gg) figsEl.appendChild(gg);
+  }
+});
+function tEnd(e) { if (tdrag && e.pointerId === tdrag.pid) tdrag = null; }
+window.addEventListener('pointerup', tEnd); window.addEventListener('pointercancel', tEnd);
+trayEl.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('.tile'); if (!t) return;
+  if (suppressClick) { suppressClick = false; return; }
+  placeFromTray(t.getAttribute('data-id'));
+});
+/* ---------- init ---------- */
+function load() {
+  var r = C.decode(location.hash, settings.bg), saved;
+  if (r.status === 'ok') { S = r.state; return; }
+  if (r.status === 'version') showNotice('This link is from a newer version of Nativity Builder, so your saved scene is shown instead.');
+  else if (r.status === 'bad') showNotice('That link is not a Nativity Builder scene, so your saved scene is shown instead.');
+  saved = C.decode(store('appaday.221.scene') || '', settings.bg);
+  S = saved.status === 'ok' ? saved.state : C.starter(settings.bg);
+}
+function checkEpiphanyArrival() {
+  if (settings.free || sea.phase !== 'epiphany') return;
+  if (store('appaday.221.magiSeen') === String(sea.seasonYear)) return;
+  store('appaday.221.magiSeen', String(sea.seasonYear));
+  toast('The Magi have arrived');
+  if (!reduce) pulseIds = ['magi1', 'magi2', 'magi3', 'camel'].filter(function (id) { return !S.figs[id]; });
+  renderTray();
+}
+var lastDay = null;
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { if (persistT) persistNow(); return; }
+  var t = today(), k = C.dayNum(t); if (lastDay !== null && k !== lastDay) { lastDay = k; refreshSeason(); checkEpiphanyArrival(); }
+});
+window.addEventListener('hashchange', function () {
+  if (location.hash === lastHash) return;
+  load(); sel = null; renderBackdrop(); renderFigs(); renderTray(); renderTools(); persistNow();
+});
+window.addEventListener('pagehide', function () { if (persistT) persistNow(); });
+window.addEventListener('resize', function () { if (!drag) renderFigs(); });
+buildSprite(); load(); lastDay = C.dayNum(today());
+renderBackdrop(); renderBanner(); renderCaravan(); renderFigs(); renderTray(); renderTools();
+checkEpiphanyArrival();
+persistNow();
+})();
+</script>
+</body>
+</html>
